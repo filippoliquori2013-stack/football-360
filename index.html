@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087744">
+<meta name="description" content="FOOTBALL 360 – Il calcio, a 360 gradi">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<title>FOOTBALL 360</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6f3;color:#17231d;font-family:Arial,Helvetica,sans-serif}
+header{background:linear-gradient(110deg,#087744,#07552f);color:white;padding:14px 18px 12px}
+.brand{display:flex;align-items:center;gap:10px;font-size:30px;font-weight:800;letter-spacing:.5px}
+.ball{font-size:35px}.tag{font-size:12px;letter-spacing:4px;font-weight:bold;margin:2px 0 12px 2px}
+nav{display:flex;justify-content:flex-start;align-items:stretch;gap:8px;width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}nav::-webkit-scrollbar{display:none}nav button{position:relative;flex:0 0 auto;min-width:max-content;background:transparent;color:white;border:0;padding:12px 14px 15px;font-size:15px;font-weight:bold;border-radius:10px;white-space:nowrap}nav button.active{background:#ffffff30;border-bottom:0}nav button.active::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:calc(100% - 24px);height:3px;background:white;border-radius:3px}
+main{padding:18px 14px}.section{font-size:19px;font-weight:800;margin:8px 4px 18px}.section span{color:#7d8a82;font-weight:500}
+.match{background:white;border:1px solid #dce6df;border-radius:20px;padding:18px 16px;margin:0 0 18px;box-shadow:0 4px 16px #183b2010}
+.meta{display:flex;justify-content:space-between;color:#7a877f;font-size:14px}
+.teams{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;text-align:center;padding:18px 0 10px}
+.team{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:18px;font-weight:750}
+.crest{width:62px;height:68px;display:block}
+.score{font-size:37px;font-weight:850}.live{color:#e33131;font-weight:bold;font-size:14px;margin-top:3px}
+.goals{color:#65736a;font-size:14px;padding:8px 0 14px;border-bottom:1px solid #e6ece8}
+.bottom{display:flex;justify-content:space-between;align-items:center;color:#718077;padding-top:12px;font-size:14px}
+.detail{background:#e5f1e9;color:#08633a;border:0;border-radius:13px;padding:13px 18px;font-weight:bold}
+.newshead{font-size:23px;font-weight:800;margin:28px 4px 18px}.news{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.story{background:white;border:1px solid #dce6df;border-radius:18px;overflow:hidden}.storytop{height:92px;background:linear-gradient(110deg,#087744,#123d29);display:grid;place-items:center;color:white;font-size:42px}.story p{padding:0 13px;font-size:16px;font-weight:bold;line-height:1.35}.story small{display:block;color:#819087;padding:13px 13px 0}
+.page{display:none}.page.show{display:block}.placeholder{padding:28px;background:white;border-radius:18px}
+@media(min-width:650px){main{max-width:760px;margin:auto}.crest{width:72px;height:78px}}
+
+.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 2px 14px;flex-wrap:wrap}
+.toolbar select,.toolbar input{min-width:0;flex:1;background:white;border:1px solid #d5e0d9;border-radius:10px;padding:11px;color:#17231d;font-size:14px}
+.toolbar button{padding:10px 13px}
+.league-title{font-size:16px;font-weight:800;margin:20px 4px 10px;color:#075b36}
+.matchline{background:#fff;border:1px solid #dce6df;border-radius:14px;padding:13px;margin:0 0 9px;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
+.matchteam{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;min-width:0}
+.matchteam.away{justify-content:flex-end;text-align:right}
+.matchteam img{width:28px;height:28px;object-fit:contain;flex-shrink:0}
+.matchscore{text-align:center;font-weight:850;font-size:19px;white-space:nowrap}
+.matchstate{font-size:11px;color:#78867d;text-align:center;margin-top:3px}
+.disclaimer{font-size:12px;color:#7a877f;line-height:1.45;margin:18px 4px}
+.empty{background:white;border:1px solid #dce6df;border-radius:14px;padding:18px;color:#65736a;font-size:14px}
+.tablewrap{overflow-x:auto;background:white;border:1px solid #dce6df;border-radius:16px}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{padding:11px 9px;text-align:right;border-bottom:1px solid #edf1ee}
+th:first-child,td:first-child{text-align:left}
+td.club{font-weight:700}
+.toolbar #lastUpdate{font-size:12px;color:#718077;flex:1}
+@media(max-width:420px){.matchteam{font-size:12px}.matchline{padding:10px 8px;gap:5px}.matchteam img{width:23px;height:23px}}
+
+
+.navwrap{display:flex;gap:8px;overflow-x:auto}
+.subheading{font-size:18px;font-weight:850;margin:24px 4px 12px;color:#075b36}
+.matchline{cursor:pointer;transition:transform .12s}.matchline:active{transform:scale(.99)}
+.favorite-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.favorite-tools input,.favorite-tools select{flex:1;min-width:140px;padding:12px;border:1px solid #d5e0d9;border-radius:12px;background:white}
+.team-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin:12px 0}
+.team-option{display:flex;align-items:center;gap:8px;padding:10px;background:white;border:1px solid #dce6df;border-radius:12px;font-size:13px;font-weight:700}
+.team-option img{width:26px;height:26px;object-fit:contain}.team-option input{accent-color:#087744}
+.modal-backdrop{position:fixed;inset:0;background:#071b12b8;z-index:20;display:none;align-items:flex-end;justify-content:center;padding:12px}
+.modal-backdrop.open{display:flex}.match-modal{background:#f5f8f6;border-radius:22px;width:min(100%,650px);max-height:88vh;overflow:auto;padding:18px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}.modal-head button{border:0;background:#e4eee7;border-radius:10px;padding:10px;color:#075b36;font-weight:800}
+.modal-score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;padding:20px 0}
+.modal-team{font-weight:800;display:flex;align-items:center;flex-direction:column;gap:8px}.modal-team img{width:58px;height:58px;object-fit:contain}
+.modal-score strong{font-size:30px}.detail-section{background:white;border:1px solid #dce6df;border-radius:14px;padding:14px;margin:10px 0}
+.detail-section h3{margin:0 0 10px;color:#075b36;font-size:16px}.detail-row{padding:7px 0;border-bottom:1px solid #edf1ee;font-size:14px}
+@media(min-width:650px){.modal-backdrop{align-items:center}.match-modal{border-radius:22px}}
+</style></head>
+<body>
+<header><div class="brand"><span class="ball">⚽</span> FOOTBALL 360</div><div class="tag">IL CALCIO, A 360 GRADI</div>
+<nav><button class="active" onclick="showPage('home',this)">Campionati</button><button onclick="showPage('coppe',this)">Coppe</button><button onclick="showPage('partite',this)">Partite</button><button onclick="showPage('classifiche',this)">Classifiche</button><button onclick="showPage('preferite',this)">Preferite</button></nav></header>
+<main>
+
+<section id="home" class="page show">
+  <div class="section">🏟️ Campionati <span>· Tutti in un’unica sezione</span></div>
+  <div class="toolbar"><span id="lastUpdate">Caricamento partite…</span><button class="detail" onclick="loadAll(true)">↻ Aggiorna</button></div>
+  <div id="allMatches"><div class="placeholder">Caricamento dei campionati…</div></div>
+  <p class="disclaimer">Dati richiesti online. Le informazioni non restituite dal servizio non vengono inventate.</p>
+</section>
+
+<section id="coppe" class="page">
+  <div class="section">🏆 Coppe <span>· Competizioni europee</span></div>
+  <div class="toolbar"><span id="cupsUpdate">Dati delle coppe online</span><button class="detail" onclick="loadCups(true)">↻ Aggiorna</button></div>
+  <div id="cupMatches"><div class="placeholder">Caricamento coppe…</div></div>
+</section>
+<section id="partite" class="page">
+  <div class="section">Partite <span>· Calendario e risultati</span></div>
+  <div class="toolbar">
+    <select id="matchLeague" onchange="loadOneLeague()"></select>
+    <input id="matchDate" type="date" onchange="loadOneLeague()">
+  </div>
+  <div id="leagueMatches"><div class="placeholder">Scegli un campionato per vedere le partite.</div></div>
+</section>
+
+<section id="classifiche" class="page">
+  <div class="section">Classifiche <span>· Dati online</span></div>
+  <div class="toolbar">
+    <select id="tableLeague" onchange="loadStandings()"></select>
+    <button class="detail" onclick="loadStandings()">↻ Aggiorna</button>
+  </div>
+  <div id="standings"><div class="placeholder">Seleziona un campionato per caricare la classifica.</div></div>
+</section>
+
+<section id="preferite" class="page">
+  <div class="section">⭐ Le tue squadre</div>
+  <div class="placeholder"><h2>Scegli le squadre da seguire</h2>
+    <p>Seleziona le squadre che vuoi ritrovare qui. La scelta resta salvata su questo dispositivo.</p>
+    <div class="favorite-tools"><input id="teamSearch" type="search" placeholder="Cerca una squadra…" oninput="renderTeamPicker()">
+    <select id="teamLeagueFilter" onchange="renderTeamPicker()"><option value="">Tutti i campionati</option></select></div>
+    <div id="teamPicker" class="team-picker"><div class="empty">Carica le partite per visualizzare le squadre.</div></div>
+  </div>
+  <h2 class="newshead">Le partite delle tue preferite</h2>
+  <div id="favoriteMatches"><div class="empty">Seleziona almeno una squadra per vedere le sue partite.</div></div>
+</section>
+</main>
+<div id="matchModal" class="modal-backdrop" onclick="if(event.target===this)closeMatchDetail()">
+ <div class="match-modal"><div class="modal-head"><strong>Dettaglio partita</strong><button onclick="closeMatchDetail()">Chiudi ✕</button></div><div id="matchDetailContent"></div></div>
+</div>
+<script>
+const LEAGUES = [
+ {name:"Serie A",slug:"ita.1",flag:"🇮🇹"},
+ {name:"Premier League",slug:"eng.1",flag:"🏴"},
+ {name:"La Liga",slug:"esp.1",flag:"🇪🇸"},
+ {name:"Bundesliga",slug:"ger.1",flag:"🇩🇪"},
+ {name:"Ligue 1",slug:"fra.1",flag:"🇫🇷"}
+];
+const CUPS = [
+ {name:"Champions League",slug:"uefa.champions",flag:"🏆"},
+ {name:"Europa League",slug:"uefa.europa",flag:"🏆"},
+ {name:"Conference League",slug:"uefa.europa.conf",flag:"🏆"}
+];
+const TEAM_CATALOG=new Map(), EVENT_CATALOG=new Map();
+let favoriteIds=new Set(JSON.parse(localStorage.getItem("football360-favorites")||"[]"));
+const API = "https://site.api.espn.com/apis";
+const $ = id => document.getElementById(id);
+function fillSelectors(){
+  ["matchLeague","tableLeague"].forEach(id=>{
+    $(id).innerHTML=LEAGUES.map(l=>`<option value="${l.slug}">${l.name}</option>`).join("");
+  });
+  $("teamLeagueFilter").innerHTML='<option value="">Tutti i campionati</option>'+[...LEAGUES,...CUPS].map(l=>`<option value="${l.slug}">${l.name}</option>`).join("");
+  const d=new Date(); const local=new Date(d.getTime()-d.getTimezoneOffset()*60000);
+  $("matchDate").value=local.toISOString().slice(0,10);
+}
+function showPage(id,b){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('show'));
+  $(id).classList.add('show');
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+  if(b)b.classList.add('active');
+  if(id==="classifiche")loadStandings();
+  if(id==="partite")loadOneLeague();
+  if(id==="coppe")loadCups();
+  if(id==="preferite"){renderTeamPicker();renderFavoriteMatches();}
+}
+async function getJSON(url){
+  const r=await fetch(url,{headers:{"Accept":"application/json"}});
+  if(!r.ok)throw new Error("Risposta HTTP "+r.status);
+  return await r.json();
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function logoOf(t){
+  return t?.logo || t?.logos?.[0]?.href || t?.logos?.[0]?.url || "";
+}
+function registerEvent(ev,league){
+  (ev.competitions?.[0]?.competitors||[]).forEach(t=>{
+    const team=t.team||{};
+    if(team.id)TEAM_CATALOG.set(String(team.id),{id:String(team.id),name:team.displayName||team.name||"Squadra",logo:logoOf(team),league:league?.slug||"",leagueName:league?.name||""});
+  });
+  if(ev.id)EVENT_CATALOG.set(String(ev.id),{event:ev,league});
+}
+function eventCard(ev,league){
+  registerEvent(ev,league);
+  const teams=ev.competitions?.[0]?.competitors||[];
+  const home=teams.find(t=>t.homeAway==="home")||teams[0]||{}, away=teams.find(t=>t.homeAway==="away")||teams[1]||{};
+  const status=ev.status?.type?.shortDetail||ev.status?.type?.description||"";
+  const completed=!!ev.status?.type?.completed, live=ev.status?.type?.state==="in";
+  const img=t=>logoOf(t.team), score=t=>t.score??"–";
+  const badge=live?"● LIVE":(completed?"FINITA":(status||"PROGRAMMATA"));
+  return `<div class="matchline" role="button" tabindex="0" onclick="openMatchDetail('${esc(ev.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMatchDetail('${esc(ev.id)}')}">
+   <div class="matchteam"><img src="${esc(img(home))}" onerror="this.style.display='none'" alt=""><span>${esc(home.team?.displayName||home.team?.name||"Squadra")}</span></div>
+   <div><div class="matchscore">${esc(score(home))} - ${esc(score(away))}</div><div class="matchstate">${esc(badge)}</div></div>
+   <div class="matchteam away"><span>${esc(away.team?.displayName||away.team?.name||"Squadra")}</span><img src="${esc(img(away))}" onerror="this.style.display='none'" alt=""></div>
+  </div>`;
+}
+function renderEvents(events, container, leagueName){
+  if(!events?.length){container.innerHTML=`<div class="empty">Nessuna partita trovata per ${esc(leagueName)} nella data selezionata. Prova un altro giorno.</div>`;return;}
+  const sorted=[...events].sort((a,b)=>{
+    const sa=a.status?.type?.state, sb=b.status?.type?.state;
+    return (sa==="in"?-1:0)-(sb==="in"?-1:0);
+  });
+  container.innerHTML=sorted.map(ev=>eventCard(ev,LEAGUES.find(l=>l.name===leagueName)||CUPS.find(l=>l.name===leagueName))).join("");
+}
+async function loadAll(showLoading=false){
+  if(showLoading)$("allMatches").innerHTML='<div class="empty">Aggiornamento in corso…</div>';
+  const results=await Promise.allSettled(LEAGUES.map(async l=>{
+    const data=await getJSON(`${API}/site/v2/sports/soccer/${l.slug}/scoreboard`);
+    return {league:l,events:data.events||[]};
+  }));
+  let html="", ok=0;
+  results.forEach((r,i)=>{
+    const l=LEAGUES[i];
+    if(r.status==="fulfilled"){
+      ok++;
+      const events=r.value.events;
+      html+=`<div class="league-title">${l.flag} ${esc(l.name)}</div>`;
+      html+=events.length?events.map(ev=>eventCard(ev,l)).join(""):`<div class="empty">Nessuna partita nel calendario mostrato dal servizio.</div>`;
+    }else{
+      html+=`<div class="league-title">${l.flag} ${esc(l.name)}</div><div class="empty">Dati momentaneamente non disponibili.</div>`;
+    }
+  });
+  $("allMatches").innerHTML=html;
+  renderTeamPicker();renderFavoriteMatches();
+  $("lastUpdate").textContent=ok?`Aggiornato alle ${new Date().toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})} · ${ok}/7 campionati`:"Servizio dati non raggiungibile";
+}
+async function loadCups(showLoading=false){
+ if(showLoading)$("cupMatches").innerHTML='<div class="empty">Aggiornamento coppe…</div>';
+ const results=await Promise.allSettled(CUPS.map(async l=>{
+  const data=await getJSON(`${API}/site/v2/sports/soccer/${l.slug}/scoreboard`);
+  return {league:l,events:data.events||[]};
+ }));
+ let html="",ok=0;
+ results.forEach((r,i)=>{
+  const l=CUPS[i];html+=`<div class="league-title">${l.flag} ${esc(l.name)}</div>`;
+  if(r.status==="fulfilled"){ok++;html+=r.value.events.length?r.value.events.map(ev=>eventCard(ev,l)).join(""):'<div class="empty">Nessuna partita nel calendario mostrato dal servizio.</div>';}
+  else html+='<div class="empty">Dati momentaneamente non disponibili.</div>';
+ });
+ $("cupMatches").innerHTML=html;renderTeamPicker();renderFavoriteMatches();
+ $("cupsUpdate").textContent=`Dati online · ${ok}/${CUPS.length} competizioni caricate`;
+}
+async function loadOneLeague(){
+  const slug=$("matchLeague").value;
+  const l=LEAGUES.find(x=>x.slug===slug)||LEAGUES[0];
+  const date=$("matchDate").value.replaceAll("-","");
+  $("leagueMatches").innerHTML='<div class="empty">Caricamento calendario…</div>';
+  try{
+    const data=await getJSON(`${API}/site/v2/sports/soccer/${slug}/scoreboard?dates=${date}`);
+    renderEvents(data.events||[],$("leagueMatches"),l.name);
+  }catch(e){$("leagueMatches").innerHTML='<div class="empty">Non riesco a raggiungere il servizio dati. Controlla la connessione e riprova.</div>';}
+}
+function findEntries(obj,depth=0){
+  if(!obj||typeof obj!=="object"||depth>8)return [];
+  if(Array.isArray(obj.entries)&&obj.entries.some(x=>x.team||x.teamId))return obj.entries;
+  for(const v of Object.values(obj)){
+    const got=findEntries(v,depth+1); if(got.length)return got;
+  }
+  return [];
+}
+function stat(entry,names){
+  const s=entry.stats||[];
+  const hit=s.find(x=>names.includes(x.name)||names.includes(x.abbreviation));
+  return hit?.displayValue??hit?.value??"–";
+}
+async function loadStandings(){
+  const slug=$("tableLeague").value;
+  const league=LEAGUES.find(x=>x.slug===slug)||LEAGUES[0];
+  $("standings").innerHTML='<div class="empty">Caricamento classifica…</div>';
+  try{
+    const data=await getJSON(`${API}/v2/sports/soccer/${slug}/standings`);
+    const entries=findEntries(data);
+    if(!entries.length){$("standings").innerHTML='<div class="empty">Il servizio non ha fornito una classifica per questa competizione in questo momento.</div>';return;}
+    entries.sort((a,b)=>Number(stat(b,["points","pts"]))-Number(stat(a,["points","pts"])));
+    $("standings").innerHTML=`<div class="tablewrap"><table><thead><tr><th>Squadra</th><th>PG</th><th>V</th><th>N</th><th>P</th><th>GF</th><th>GS</th><th>DR</th><th>PT</th></tr></thead><tbody>${entries.map(e=>{
+      const t=e.team||{}, logo=logoOf(t);
+      return `<tr><td class="club">${logo?`<img src="${esc(logo)}" style="width:19px;height:19px;object-fit:contain;vertical-align:middle;margin-right:5px" onerror="this.style.display='none'">`:""}${esc(t.displayName||t.name||"Squadra")}</td><td>${esc(stat(e,["gamesPlayed","played","gp"]))}</td><td>${esc(stat(e,["wins","won","w"]))}</td><td>${esc(stat(e,["ties","draws","d"]))}</td><td>${esc(stat(e,["losses","lost","l"]))}</td><td>${esc(stat(e,["pointsFor","goalsFor","gf"]))}</td><td>${esc(stat(e,["pointsAgainst","goalsAgainst","ga"]))}</td><td>${esc(stat(e,["pointDifferential","goalDifference","gd"]))}</td><td><b>${esc(stat(e,["points","pts"]))}</b></td></tr>`;
+    }).join("")}</tbody></table></div>`;
+  }catch(e){$("standings").innerHTML='<div class="empty">Classifica non disponibile in questo momento. Riprova tra poco.</div>';}
+}
+
+function persistFavorites(){localStorage.setItem("football360-favorites",JSON.stringify([...favoriteIds]));}
+function renderTeamPicker(){
+ const q=($("teamSearch")?.value||"").toLocaleLowerCase("it"),league=$("teamLeagueFilter")?.value||"";
+ const teams=[...TEAM_CATALOG.values()].filter(t=>(!league||t.league===league)&&t.name.toLocaleLowerCase("it").includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"it"));
+ $("teamPicker").innerHTML=teams.length?teams.map(t=>`<label class="team-option"><input type="checkbox" ${favoriteIds.has(t.id)?"checked":""} onchange="toggleFavorite('${esc(t.id)}',this.checked)">${t.logo?`<img src="${esc(t.logo)}" onerror="this.style.display='none'">`:""}<span>${esc(t.name)}</span></label>`).join(""):'<div class="empty">Squadre non ancora caricate. Aggiorna Campionati o Coppe e riprova.</div>';
+}
+function toggleFavorite(id,checked){if(checked)favoriteIds.add(id);else favoriteIds.delete(id);persistFavorites();renderFavoriteMatches();}
+function renderFavoriteMatches(){
+ const ids=[...favoriteIds],matches=[...EVENT_CATALOG.values()].filter(x=>(x.event.competitions?.[0]?.competitors||[]).some(t=>ids.includes(String(t.team?.id))));
+ $("favoriteMatches").innerHTML=matches.length?matches.map(x=>eventCard(x.event,x.league)).join(""):'<div class="empty">Nessuna partita caricata per le squadre selezionate. Aggiorna Campionati o Coppe per controllare il calendario online.</div>';
+}
+function closeMatchDetail(){$("matchModal").classList.remove("open");}
+function openMatchDetail(id){
+ const item=EVENT_CATALOG.get(String(id));if(!item)return;
+ const ev=item.event,league=item.league,teams=ev.competitions?.[0]?.competitors||[];
+ const h=teams.find(t=>t.homeAway==="home")||teams[0]||{},a=teams.find(t=>t.homeAway==="away")||teams[1]||{};
+ const date=ev.date?new Date(ev.date).toLocaleString("it-IT",{dateStyle:"medium",timeStyle:"short"}):"Data non disponibile";
+ const team=t=>`<div class="modal-team">${logoOf(t.team)?`<img src="${esc(logoOf(t.team))}" alt="">`:""}<span>${esc(t.team?.displayName||t.team?.name||"Squadra")}</span></div>`;
+ $("matchDetailContent").innerHTML=`<div class="modal-score">${team(h)}<strong>${esc(h.score??"–")} - ${esc(a.score??"–")}</strong>${team(a)}</div>
+ <div class="detail-section"><h3>${esc(league?.name||"Partita")}</h3><div class="detail-row">${esc(date)}</div><div class="detail-row">${esc(ev.status?.type?.detail||ev.status?.type?.description||"Stato non disponibile")}</div></div>
+ <div id="extraMatchDetails"><div class="empty">Caricamento marcatori e altri dettagli…</div></div>`;
+ $("matchModal").classList.add("open");loadMatchSummary(id,league);
+}
+async function loadMatchSummary(id,league){
+ const target=$("extraMatchDetails");if(!target||!league)return;
+ try{
+  const data=await getJSON(`${API}/site/v2/sports/soccer/${league.slug}/summary?event=${encodeURIComponent(id)}`);
+  const plays=data.keyEvents||data.scoringPlays||data.header?.competitions?.[0]?.details||[];
+  const venue=data.gameInfo?.venue||data.header?.competitions?.[0]?.venue,sections=[];
+  if(plays.length)sections.push(`<div class="detail-section"><h3>⚽ Marcatori ed eventi</h3>${plays.map(p=>`<div class="detail-row">${esc(p.clock?.displayValue||p.time||"")} ${esc(p.athlete?.displayName||p.participant?.displayName||p.text||p.shortText||"Evento")}</div>`).join("")}</div>`);
+  if(venue)sections.push(`<div class="detail-section"><h3>Stadio</h3><div class="detail-row">${esc(venue.fullName||venue.name||venue)}</div></div>`);
+  const box=data.boxscore||{};
+  if(box.players?.length)sections.push(`<div class="detail-section"><h3>Giocatori</h3>${box.players.map(r=>`<div class="detail-row"><b>${esc(r.team?.displayName||r.team?.name||"Squadra")}</b></div>`).join("")}</div>`);
+  target.innerHTML=sections.join("")||'<div class="empty">Il servizio non ha fornito altri dettagli per questa partita.</div>';
+ }catch(e){target.innerHTML='<div class="empty">Dettagli aggiuntivi non disponibili in questo momento. Il risultato sopra proviene dal calendario online.</div>';}
+}
+fillSelectors();
+loadAll();loadCups();
+setInterval(()=>{loadAll();loadCups();},90000);
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js').catch(err => console.warn('Service worker non registrato:', err));
+  });
+}
+</script>
+</body></html>
